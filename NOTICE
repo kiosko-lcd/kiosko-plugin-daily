@@ -1,0 +1,36 @@
+kiosko-plugin-daily
+Copyright (c) 2026 Loksly. MIT licence (see LICENSE).
+
+The texts of the day
+--------------------
+The plugin ships none of them: it shows, on the user's own panel, what each
+source publishes that day, with the credit its licence asks for painted on
+the tile at every size. Each licence was read on the source's own site on
+7 December 2026:
+
+- Wikiquote's quote of the day (https://en.wikiquote.org), Wiktionary's word
+  of the day (https://en.wiktionary.org), the English Wikipedia's "Did you
+  know…?" (https://en.wikipedia.org) and the German Wikipedia's "Schon
+  gewusst?" (https://de.wikipedia.org): text under the Creative Commons
+  Attribution-ShareAlike 4.0 licence
+  (https://creativecommons.org/licenses/by-sa/4.0/), as the foot of every
+  Wikimedia page says. Read through the MediaWiki API (action=parse), with a
+  User-Agent that names the plugin, as Wikimedia's policy asks.
+- JokeAPI (https://v2.jokeapi.dev), by Sv443, under the MIT licence
+  (https://sv443.net/LICENSE), always in its safe mode and without the jokes
+  it flags as NSFW, religious, political, racist, sexist or explicit.
+- The Open Trivia Database (https://opentdb.com), whose questions are under
+  the Creative Commons Attribution-ShareAlike 4.0 licence, as its API page
+  (https://opentdb.com/api_config.php) says.
+
+The widget shows each text as its source wrote it, in the languages it has
+(said in the widget's description and options): none is translated.
+
+Recorded answers
+----------------
+src/fixtures holds the answers of the sources above as they were on 6 and
+7 December 2026 (two quotes of the day, two words of the day, the hooks of
+"Did you know…?" and of Monday's "Schon gewusst?", six jokes and two quiz
+questions), under the licences above. The samples of the gallery and docs/
+(src/demo.ts) were written for this plugin, but for the quote, which is
+Benjamin Franklin's (Poor Richard's Almanack, 1748; public domain).

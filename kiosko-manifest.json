@@ -1,0 +1,750 @@
+{
+  "manifest": 1,
+  "id": "daily",
+  "package": "kiosko-plugin-daily",
+  "name": {
+    "en": "Of the day",
+    "es": "Del día",
+    "de": "Des Tages",
+    "zh-Hans": "每日",
+    "zh-Hant": "每日"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "One of each a day: a quote (Wikiquote), a joke (JokeAPI, family-safe), a curious fact (Wikipedia’s “Did you know…?”), an English word with its meaning (Wiktionary) and a quiz question whose answer comes after a tap or a while (Open Trivia DB). Each in the languages its source has, said in each option. No key, no account.",
+    "es": "Uno de cada al día: una frase (Wikiquote), un chiste (JokeAPI, apto para todos), un dato curioso (el «¿Sabías que…?» de Wikipedia), una palabra en inglés con su significado (Wiktionary) y una pregunta de concurso cuya respuesta sale tras un toque o al cabo de un rato (Open Trivia DB). Cada uno en los idiomas que tiene su fuente, dicho en cada opción. Sin clave ni cuenta.",
+    "de": "Eins von jedem am Tag: ein Zitat (Wikiquote), ein Witz (JokeAPI, familientauglich), eine kuriose Tatsache („Schon gewusst?“ der Wikipedia), ein englisches Wort mit Bedeutung (Wiktionary) und eine Quizfrage, deren Antwort nach einem Tippen oder nach einer Weile kommt (Open Trivia DB). Jeweils in den Sprachen der Quelle, in jeder Option angegeben. Ohne Schlüssel, ohne Konto.",
+    "zh-Hans": "每天各一：一句名言（维基语录）、一则笑话（JokeAPI，适合全家）、一条趣闻（维基百科“你知道吗？”）、一个英文单词及释义（维基词典），以及一道问答题，答案在轻触后或稍后揭晓（Open Trivia DB）。各自使用其来源提供的语言，每个选项中都有说明。无需密钥或账号。",
+    "zh-Hant": "每天各一：一句名言（維基語錄）、一則笑話（JokeAPI，適合全家）、一條趣聞（維基百科「你知道嗎？」）、一個英文單字及釋義（維基詞典），以及一道問答題，答案在輕觸後或稍後揭曉（Open Trivia DB）。各自使用其來源提供的語言，每個選項中都有說明。無需金鑰或帳號。"
+  },
+  "author": "Loksly",
+  "license": "MIT",
+  "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-daily#readme",
+  "repository": "https://github.com/kiosko-lcd/kiosko-plugin-daily",
+  "icon": "sun",
+  "sdk": "^0.2.0",
+  "platforms": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "languages": [
+    "en",
+    "es",
+    "de",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "categories": [
+    "info",
+    "fun"
+  ],
+  "tags": [
+    "quote",
+    "wikiquote",
+    "daily",
+    "joke",
+    "fun",
+    "fact",
+    "wikipedia",
+    "trivia",
+    "word",
+    "wiktionary",
+    "english",
+    "learning",
+    "quiz",
+    "question"
+  ],
+  "permissions": {
+    "network": [
+      "en.wikiquote.org",
+      "en.wiktionary.org",
+      "en.wikipedia.org",
+      "de.wikipedia.org",
+      "v2.jokeapi.dev",
+      "opentdb.com"
+    ]
+  },
+  "riskyOptions": [],
+  "requires": [],
+  "optional": [],
+  "widgets": [
+    {
+      "type": "daily/quote",
+      "name": {
+        "en": "Quote of the day",
+        "es": "Frase del día",
+        "de": "Zitat des Tages",
+        "zh-Hans": "每日名言",
+        "zh-Hant": "每日名言"
+      },
+      "description": {
+        "en": "Wikiquote’s quote of the day, with its author. In English, the language Wikiquote chooses one in every day.",
+        "es": "La frase del día de Wikiquote, con su autor. En inglés, el idioma en que Wikiquote elige una cada día.",
+        "de": "Das Zitat des Tages von Wikiquote, mit seinem Autor. Auf Englisch, der Sprache, in der Wikiquote jeden Tag eines auswählt.",
+        "zh-Hans": "维基语录的每日名言及其作者。为英文：维基语录每天都用英文选出一句。",
+        "zh-Hant": "維基語錄的每日名言及其作者。為英文：維基語錄每天都用英文選出一句。"
+      },
+      "icon": "quote",
+      "category": "info",
+      "tags": [
+        "quote",
+        "wikiquote",
+        "daily"
+      ],
+      "size": {
+        "min": {
+          "w": 200,
+          "h": 90
+        },
+        "preferred": {
+          "w": 480,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [],
+      "options": {
+        "default": {
+          "showAuthor": true
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "showAuthor": {
+            "title": "Show the author",
+            "default": true,
+            "x-ui": {
+              "label": {
+                "en": "Show the author",
+                "es": "Mostrar el autor",
+                "de": "Autor zeigen",
+                "zh-Hans": "显示作者",
+                "zh-Hant": "顯示作者"
+              }
+            },
+            "type": "boolean"
+          }
+        }
+      },
+      "screenshot": "docs/quote.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "daily/joke",
+      "name": {
+        "en": "Joke of the day",
+        "es": "Chiste del día",
+        "de": "Witz des Tages",
+        "zh-Hans": "每日笑话",
+        "zh-Hant": "每日笑話"
+      },
+      "description": {
+        "en": "A joke a day from JokeAPI, family-safe, in English, German or Spanish. A two-part one keeps its punchline for a tap, or for a while later.",
+        "es": "Un chiste al día de JokeAPI, apto para todos, en inglés, alemán o español. Si tiene dos partes, guarda el remate para un toque o para un rato después.",
+        "de": "Ein Witz am Tag von JokeAPI, familientauglich, auf Englisch, Deutsch oder Spanisch. Bei zweiteiligen kommt die Pointe nach einem Tippen oder etwas später.",
+        "zh-Hans": "每天一则来自 JokeAPI 的笑话，适合全家，有英文、德文或西班牙文。两段式笑话的包袱会在轻触后或稍后揭晓。",
+        "zh-Hant": "每天一則來自 JokeAPI 的笑話，適合全家，有英文、德文或西班牙文。兩段式笑話的笑點會在輕觸後或稍後揭曉。"
+      },
+      "icon": "laugh",
+      "category": "fun",
+      "tags": [
+        "joke",
+        "daily",
+        "fun"
+      ],
+      "size": {
+        "min": {
+          "w": 200,
+          "h": 90
+        },
+        "preferred": {
+          "w": 480,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [],
+      "options": {
+        "default": {
+          "language": "auto",
+          "categories": [
+            "Programming",
+            "Misc",
+            "Pun"
+          ],
+          "revealMs": 45000
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "language": {
+            "title": "Language of the jokes",
+            "description": "JokeAPI has them in English, German and Spanish. Automatic: Kiosko’s language when it is one of those, English otherwise (Chinese ones there are none).",
+            "default": "auto",
+            "x-ui": {
+              "label": {
+                "en": "Language of the jokes",
+                "es": "Idioma de los chistes",
+                "de": "Sprache der Witze",
+                "zh-Hans": "笑话语言",
+                "zh-Hant": "笑話語言"
+              },
+              "help": {
+                "en": "JokeAPI has them in English, German and Spanish. Automatic: Kiosko’s language when it is one of those, English otherwise (Chinese ones there are none).",
+                "es": "JokeAPI los tiene en inglés, alemán y español. Automático: el idioma de Kiosko si es uno de esos; si no, inglés (en chino no hay).",
+                "de": "JokeAPI hat sie auf Englisch, Deutsch und Spanisch. Automatisch: Kioskos Sprache, wenn es eine davon ist, sonst Englisch (chinesische gibt es keine).",
+                "zh-Hans": "JokeAPI 只有英文、德文和西班牙文笑话。自动：若 Kiosko 的语言是其中之一则使用该语言，否则用英文（没有中文笑话）。",
+                "zh-Hant": "JokeAPI 只有英文、德文和西班牙文笑話。自動：若 Kiosko 的語言是其中之一則使用該語言，否則用英文（沒有中文笑話）。"
+              },
+              "labels": {
+                "auto": {
+                  "en": "Automatic",
+                  "es": "Automático",
+                  "de": "Automatisch",
+                  "zh-Hans": "自动",
+                  "zh-Hant": "自動"
+                },
+                "en": {
+                  "en": "English",
+                  "es": "Inglés",
+                  "de": "Englisch",
+                  "zh-Hans": "英文",
+                  "zh-Hant": "英文"
+                },
+                "de": {
+                  "en": "German",
+                  "es": "Alemán",
+                  "de": "Deutsch",
+                  "zh-Hans": "德文",
+                  "zh-Hant": "德文"
+                },
+                "es": {
+                  "en": "Spanish",
+                  "es": "Español",
+                  "de": "Spanisch",
+                  "zh-Hans": "西班牙文",
+                  "zh-Hant": "西班牙文"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "auto",
+              "en",
+              "de",
+              "es"
+            ]
+          },
+          "categories": {
+            "title": "Kinds of jokes",
+            "description": "Always in JokeAPI’s safe mode.",
+            "default": [
+              "Programming",
+              "Misc",
+              "Pun"
+            ],
+            "x-ui": {
+              "label": {
+                "en": "Kinds of jokes",
+                "es": "Tipos de chistes",
+                "de": "Arten von Witzen",
+                "zh-Hans": "笑话类型",
+                "zh-Hant": "笑話類型"
+              },
+              "help": {
+                "en": "Always in JokeAPI’s safe mode.",
+                "es": "Siempre en el modo seguro de JokeAPI.",
+                "de": "Immer im sicheren Modus von JokeAPI.",
+                "zh-Hans": "始终使用 JokeAPI 的安全模式。",
+                "zh-Hant": "始終使用 JokeAPI 的安全模式。"
+              }
+            },
+            "type": "array",
+            "items": {
+              "default": "Programming",
+              "x-ui": {
+                "labels": {
+                  "Programming": {
+                    "en": "Programming",
+                    "es": "Programación",
+                    "de": "Programmieren",
+                    "zh-Hans": "编程",
+                    "zh-Hant": "程式設計"
+                  },
+                  "Misc": {
+                    "en": "Miscellaneous",
+                    "es": "Variados",
+                    "de": "Verschiedenes",
+                    "zh-Hans": "杂项",
+                    "zh-Hant": "雜項"
+                  },
+                  "Pun": {
+                    "en": "Puns",
+                    "es": "Juegos de palabras",
+                    "de": "Wortspiele",
+                    "zh-Hans": "双关语",
+                    "zh-Hant": "雙關語"
+                  },
+                  "Spooky": {
+                    "en": "Spooky",
+                    "es": "De miedo",
+                    "de": "Gruselig",
+                    "zh-Hans": "恐怖",
+                    "zh-Hant": "恐怖"
+                  },
+                  "Christmas": {
+                    "en": "Christmas",
+                    "es": "Navidad",
+                    "de": "Weihnachten",
+                    "zh-Hans": "圣诞",
+                    "zh-Hant": "聖誕"
+                  }
+                }
+              },
+              "type": "string",
+              "enum": [
+                "Programming",
+                "Misc",
+                "Pun",
+                "Spooky",
+                "Christmas"
+              ]
+            }
+          },
+          "revealMs": {
+            "title": "Show the answer by itself after",
+            "description": "Then for 15 s, and again. 0: only with a tap (on a touch screen, or with Tap in the editor’s Screens view).",
+            "default": 45000,
+            "x-ui": {
+              "label": {
+                "en": "Show the answer by itself after",
+                "es": "Mostrar la respuesta sola tras",
+                "de": "Antwort von selbst zeigen nach",
+                "zh-Hans": "自动显示答案的时间",
+                "zh-Hant": "自動顯示答案的時間"
+              },
+              "help": {
+                "en": "Then for 15 s, and again. 0: only with a tap (on a touch screen, or with Tap in the editor’s Screens view).",
+                "es": "Después, durante 15 s, y vuelta a empezar. 0: solo con un toque (en una pantalla táctil, o con Tocar en la vista Pantallas del editor).",
+                "de": "Dann für 15 s, und wieder von vorn. 0: nur mit einem Tippen (auf einem Touchscreen oder mit „Tippen“ in der Bildschirmansicht des Editors).",
+                "zh-Hans": "然后显示 15 秒，循环往复。0：仅在轻触时显示（触摸屏上，或在编辑器“屏幕”视图中使用“轻触”）。",
+                "zh-Hant": "然後顯示 15 秒，循環往復。0：僅在輕觸時顯示（觸控螢幕上，或在編輯器「螢幕」檢視中使用「輕觸」）。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "screenshot": "docs/joke.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "daily/fact",
+      "name": {
+        "en": "Did you know…?",
+        "es": "¿Sabías que…?",
+        "de": "Schon gewusst?",
+        "zh-Hans": "你知道吗？",
+        "zh-Hant": "你知道嗎？"
+      },
+      "description": {
+        "en": "A curious fact a day, from the \"Did you know…?\" of the English Wikipedia or the \"Schon gewusst?\" of the German one: things just written there.",
+        "es": "Un dato curioso al día, del «Did you know…?» de la Wikipedia en inglés o del «Schon gewusst?» de la alemana: cosas recién escritas allí.",
+        "de": "Eine kuriose Tatsache am Tag, aus „Did you know…?“ der englischen oder „Schon gewusst?“ der deutschen Wikipedia: gerade dort Geschriebenes.",
+        "zh-Hans": "每天一条趣闻，来自英文维基百科的“你知道吗？”或德文维基百科的“Schon gewusst?”栏目：都是刚写好的新条目。",
+        "zh-Hant": "每天一條趣聞，來自英文維基百科的「你知道嗎？」或德文維基百科的「Schon gewusst?」欄目：都是剛寫好的新條目。"
+      },
+      "icon": "lightbulb",
+      "category": "info",
+      "tags": [
+        "fact",
+        "wikipedia",
+        "daily",
+        "trivia"
+      ],
+      "size": {
+        "min": {
+          "w": 200,
+          "h": 90
+        },
+        "preferred": {
+          "w": 480,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [],
+      "options": {
+        "default": {
+          "language": "auto"
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "language": {
+            "title": "From the Wikipedia in",
+            "description": "English or German, the two that pick such facts every day in a form the plugin can read. Automatic: German in German, English otherwise.",
+            "default": "auto",
+            "x-ui": {
+              "label": {
+                "en": "From the Wikipedia in",
+                "es": "De la Wikipedia en",
+                "de": "Aus der Wikipedia auf",
+                "zh-Hans": "来自哪种语言的维基百科",
+                "zh-Hant": "來自哪種語言的維基百科"
+              },
+              "help": {
+                "en": "English or German, the two that pick such facts every day in a form the plugin can read. Automatic: German in German, English otherwise.",
+                "es": "Inglés o alemán, las dos que eligen datos así cada día de una forma que el plugin puede leer. Automático: alemán en alemán; si no, inglés.",
+                "de": "Englisch oder Deutsch, die beiden, die jeden Tag solche Fakten in einer für das Plugin lesbaren Form auswählen. Automatisch: Deutsch auf Deutsch, sonst Englisch.",
+                "zh-Hans": "英文或德文：只有这两种维基百科每天以插件能读取的形式挑选此类趣闻。自动：界面为德文时用德文，否则用英文。",
+                "zh-Hant": "英文或德文：只有這兩種維基百科每天以外掛能讀取的形式挑選此類趣聞。自動：介面為德文時用德文，否則用英文。"
+              },
+              "labels": {
+                "auto": {
+                  "en": "Automatic",
+                  "es": "Automático",
+                  "de": "Automatisch",
+                  "zh-Hans": "自动",
+                  "zh-Hant": "自動"
+                },
+                "en": {
+                  "en": "English",
+                  "es": "Inglés",
+                  "de": "Englisch",
+                  "zh-Hans": "英文",
+                  "zh-Hant": "英文"
+                },
+                "de": {
+                  "en": "German",
+                  "es": "Alemán",
+                  "de": "Deutsch",
+                  "zh-Hans": "德文",
+                  "zh-Hant": "德文"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "auto",
+              "en",
+              "de"
+            ]
+          }
+        }
+      },
+      "screenshot": "docs/fact.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "daily/word",
+      "name": {
+        "en": "Word of the day",
+        "es": "Palabra del día",
+        "de": "Wort des Tages",
+        "zh-Hans": "每日一词",
+        "zh-Hant": "每日一詞"
+      },
+      "description": {
+        "en": "Wiktionary’s English word of the day, with what kind of word it is and its first meaning, in English: for whoever is learning it.",
+        "es": "La palabra del día de Wiktionary en inglés, con su categoría y su primera acepción, en inglés: para quien lo está aprendiendo.",
+        "de": "Das englische Wort des Tages von Wiktionary, mit Wortart und erster Bedeutung, auf Englisch: für alle, die es lernen.",
+        "zh-Hans": "维基词典的每日英文单词，附词性和第一个释义（英文），适合学习英语的人。",
+        "zh-Hant": "維基詞典的每日英文單字，附詞性和第一個釋義（英文），適合學習英語的人。"
+      },
+      "icon": "book-a",
+      "category": "info",
+      "tags": [
+        "word",
+        "wiktionary",
+        "english",
+        "learning",
+        "daily"
+      ],
+      "size": {
+        "min": {
+          "w": 200,
+          "h": 90
+        },
+        "preferred": {
+          "w": 480,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [],
+      "options": {
+        "default": {},
+        "x-ui": {},
+        "type": "object",
+        "properties": {}
+      },
+      "screenshot": "docs/word.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "daily/trivia",
+      "name": {
+        "en": "Question of the day",
+        "es": "Pregunta del día",
+        "de": "Frage des Tages",
+        "zh-Hans": "每日一问",
+        "zh-Hant": "每日一問"
+      },
+      "description": {
+        "en": "A quiz question a day from the Open Trivia Database, with its choices; the answer comes after a tap, or by itself after a while. In English, its only language.",
+        "es": "Una pregunta de concurso al día de Open Trivia Database, con sus opciones; la respuesta sale tras un toque, o sola al cabo de un rato. En inglés, su único idioma.",
+        "de": "Eine Quizfrage am Tag aus der Open Trivia Database, mit Antwortmöglichkeiten; die Lösung kommt nach einem Tippen oder nach einer Weile von selbst. Auf Englisch, ihrer einzigen Sprache.",
+        "zh-Hans": "每天一道来自 Open Trivia Database 的问答题及选项；答案在轻触后或稍后自动显示。仅有英文。",
+        "zh-Hant": "每天一道來自 Open Trivia Database 的問答題及選項；答案在輕觸後或稍後自動顯示。僅有英文。"
+      },
+      "icon": "circle-help",
+      "category": "fun",
+      "tags": [
+        "trivia",
+        "quiz",
+        "question",
+        "daily"
+      ],
+      "size": {
+        "min": {
+          "w": 220,
+          "h": 110
+        },
+        "preferred": {
+          "w": 480,
+          "h": 240
+        }
+      },
+      "chrome": "card",
+      "sources": [],
+      "options": {
+        "default": {
+          "category": "general",
+          "difficulty": "any",
+          "revealMs": 45000
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "category": {
+            "title": "Topic",
+            "default": "general",
+            "x-ui": {
+              "label": {
+                "en": "Topic",
+                "es": "Tema",
+                "de": "Thema",
+                "zh-Hans": "主题",
+                "zh-Hant": "主題"
+              },
+              "labels": {
+                "any": {
+                  "en": "Any",
+                  "es": "Cualquiera",
+                  "de": "Beliebig",
+                  "zh-Hans": "任意",
+                  "zh-Hant": "任意"
+                },
+                "general": {
+                  "en": "General knowledge",
+                  "es": "Cultura general",
+                  "de": "Allgemeinwissen",
+                  "zh-Hans": "常识",
+                  "zh-Hant": "常識"
+                },
+                "books": {
+                  "en": "Books",
+                  "es": "Libros",
+                  "de": "Bücher",
+                  "zh-Hans": "书籍",
+                  "zh-Hant": "書籍"
+                },
+                "film": {
+                  "en": "Film",
+                  "es": "Cine",
+                  "de": "Film",
+                  "zh-Hans": "电影",
+                  "zh-Hant": "電影"
+                },
+                "music": {
+                  "en": "Music",
+                  "es": "Música",
+                  "de": "Musik",
+                  "zh-Hans": "音乐",
+                  "zh-Hant": "音樂"
+                },
+                "science": {
+                  "en": "Science and nature",
+                  "es": "Ciencia y naturaleza",
+                  "de": "Wissenschaft und Natur",
+                  "zh-Hans": "科学与自然",
+                  "zh-Hant": "科學與自然"
+                },
+                "computers": {
+                  "en": "Computers",
+                  "es": "Informática",
+                  "de": "Computer",
+                  "zh-Hans": "计算机",
+                  "zh-Hant": "電腦"
+                },
+                "maths": {
+                  "en": "Mathematics",
+                  "es": "Matemáticas",
+                  "de": "Mathematik",
+                  "zh-Hans": "数学",
+                  "zh-Hant": "數學"
+                },
+                "sports": {
+                  "en": "Sports",
+                  "es": "Deportes",
+                  "de": "Sport",
+                  "zh-Hans": "体育",
+                  "zh-Hant": "體育"
+                },
+                "geography": {
+                  "en": "Geography",
+                  "es": "Geografía",
+                  "de": "Geografie",
+                  "zh-Hans": "地理",
+                  "zh-Hant": "地理"
+                },
+                "history": {
+                  "en": "History",
+                  "es": "Historia",
+                  "de": "Geschichte",
+                  "zh-Hans": "历史",
+                  "zh-Hant": "歷史"
+                },
+                "animals": {
+                  "en": "Animals",
+                  "es": "Animales",
+                  "de": "Tiere",
+                  "zh-Hans": "动物",
+                  "zh-Hant": "動物"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "any",
+              "general",
+              "books",
+              "film",
+              "music",
+              "science",
+              "computers",
+              "maths",
+              "sports",
+              "geography",
+              "history",
+              "animals"
+            ]
+          },
+          "difficulty": {
+            "title": "Difficulty",
+            "default": "any",
+            "x-ui": {
+              "label": {
+                "en": "Difficulty",
+                "es": "Dificultad",
+                "de": "Schwierigkeit",
+                "zh-Hans": "难度",
+                "zh-Hant": "難度"
+              },
+              "labels": {
+                "any": {
+                  "en": "Any",
+                  "es": "Cualquiera",
+                  "de": "Beliebig",
+                  "zh-Hans": "任意",
+                  "zh-Hant": "任意"
+                },
+                "easy": {
+                  "en": "Easy",
+                  "es": "Fácil",
+                  "de": "Leicht",
+                  "zh-Hans": "简单",
+                  "zh-Hant": "簡單"
+                },
+                "medium": {
+                  "en": "Medium",
+                  "es": "Media",
+                  "de": "Mittel",
+                  "zh-Hans": "中等",
+                  "zh-Hant": "中等"
+                },
+                "hard": {
+                  "en": "Hard",
+                  "es": "Difícil",
+                  "de": "Schwer",
+                  "zh-Hans": "困难",
+                  "zh-Hant": "困難"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "any",
+              "easy",
+              "medium",
+              "hard"
+            ]
+          },
+          "revealMs": {
+            "title": "Show the answer by itself after",
+            "description": "Then for 15 s, and again. 0: only with a tap (on a touch screen, or with Tap in the editor’s Screens view).",
+            "default": 45000,
+            "x-ui": {
+              "label": {
+                "en": "Show the answer by itself after",
+                "es": "Mostrar la respuesta sola tras",
+                "de": "Antwort von selbst zeigen nach",
+                "zh-Hans": "自动显示答案的时间",
+                "zh-Hant": "自動顯示答案的時間"
+              },
+              "help": {
+                "en": "Then for 15 s, and again. 0: only with a tap (on a touch screen, or with Tap in the editor’s Screens view).",
+                "es": "Después, durante 15 s, y vuelta a empezar. 0: solo con un toque (en una pantalla táctil, o con Tocar en la vista Pantallas del editor).",
+                "de": "Dann für 15 s, und wieder von vorn. 0: nur mit einem Tippen (auf einem Touchscreen oder mit „Tippen“ in der Bildschirmansicht des Editors).",
+                "zh-Hans": "然后显示 15 秒，循环往复。0：仅在轻触时显示（触摸屏上，或在编辑器“屏幕”视图中使用“轻触”）。",
+                "zh-Hant": "然後顯示 15 秒，循環往復。0：僅在輕觸時顯示（觸控螢幕上，或在編輯器「螢幕」檢視中使用「輕觸」）。"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "screenshot": "docs/trivia.png",
+      "animated": false,
+      "urgent": false
+    }
+  ],
+  "sources": [],
+  "interludes": [],
+  "templates": [],
+  "support": {
+    "issues": "https://github.com/kiosko-lcd/kiosko-plugin-daily/issues",
+    "docs": "https://github.com/kiosko-lcd/kiosko-plugin-daily#readme"
+  },
+  "resources": {
+    "memoryMb": 30,
+    "cpu": "low",
+    "note": {
+      "en": "Only text: what each widget shows today is kept in a small file of its cache folder.",
+      "es": "Solo texto: lo que enseña hoy cada widget se guarda en un fichero pequeño de su carpeta de caché.",
+      "de": "Nur Text: was jedes Widget heute zeigt, liegt in einer kleinen Datei seines Cache-Ordners.",
+      "zh-Hans": "只有文字：每个小组件当天显示的内容保存在缓存文件夹中的一个小文件里。",
+      "zh-Hant": "只有文字：每個小工具當天顯示的內容保存在快取資料夾中的一個小檔案裡。"
+    }
+  }
+}
