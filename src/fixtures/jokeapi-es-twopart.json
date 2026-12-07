@@ -1,0 +1,18 @@
+{
+    "error": false,
+    "category": "Programming",
+    "type": "twopart",
+    "setup": "¿Por qué C consigue todas las chicas y Java no tiene ninguna?",
+    "delivery": "Porque C no las trata como objetos.",
+    "flags": {
+        "nsfw": false,
+        "religious": false,
+        "political": false,
+        "racist": false,
+        "sexist": false,
+        "explicit": false
+    },
+    "safe": true,
+    "id": 6,
+    "lang": "es"
+}

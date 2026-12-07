@@ -1,0 +1,17 @@
+{
+    "error": false,
+    "category": "Programming",
+    "type": "single",
+    "joke": "No te despedirán del trabajo, si nunca comentas tu código y además eres el único que sabe cómo funciona",
+    "flags": {
+        "nsfw": false,
+        "religious": false,
+        "political": false,
+        "racist": false,
+        "sexist": false,
+        "explicit": false
+    },
+    "safe": true,
+    "id": 3,
+    "lang": "es"
+}

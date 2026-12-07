@@ -1,0 +1,18 @@
+{
+    "error": false,
+    "category": "Pun",
+    "type": "twopart",
+    "setup": "Was verwendet eine ägyptische Pharaonin um ihren Hintern zu wischen?",
+    "delivery": "Kleopapier.",
+    "flags": {
+        "nsfw": false,
+        "racist": false,
+        "sexist": false,
+        "religious": false,
+        "political": false,
+        "explicit": false
+    },
+    "id": 13,
+    "safe": true,
+    "lang": "de"
+}

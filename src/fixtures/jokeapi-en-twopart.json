@@ -1,0 +1,18 @@
+{
+    "error": false,
+    "category": "Misc",
+    "type": "twopart",
+    "setup": "Why was the river rich?",
+    "delivery": "Because it had two banks.",
+    "flags": {
+        "nsfw": false,
+        "religious": false,
+        "political": false,
+        "racist": false,
+        "sexist": false,
+        "explicit": false
+    },
+    "id": 181,
+    "safe": true,
+    "lang": "en"
+}

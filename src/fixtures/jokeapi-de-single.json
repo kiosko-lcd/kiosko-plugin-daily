@@ -1,0 +1,17 @@
+{
+    "error": false,
+    "category": "Programming",
+    "type": "single",
+    "joke": "Treffen sich ein Informatiker und ein Wirtschaftsinformatiker.\nInformatiker: \"Hast Du schon das neue Ubuntu?\"\nDer Wirtschaftsinformatiker: \"Nein, ich steh nicht auf Pokemon.\"",
+    "flags": {
+        "nsfw": false,
+        "racist": false,
+        "sexist": false,
+        "religious": false,
+        "political": false,
+        "explicit": false
+    },
+    "id": 21,
+    "safe": true,
+    "lang": "de"
+}
