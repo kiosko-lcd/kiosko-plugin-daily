@@ -41,7 +41,9 @@ test('yesterday’s page only stands in: asked again in 20 min, and today’s re
   useFetch(before.fetch, () => tue);
   const w = (await run(word, {}, tue, 'en', dir)) as { word: string; next: number };
   assert.equal(w.next, tue + 20 * 60_000);
-  assert.equal(word.intervalOf!({ options: {}, data: { ...w, next: Date.now() + 20 * 60_000 } } as never), 20 * 60_000);
+  // The clock moves between building the data and asking: within a second.
+  const wait = word.intervalOf!({ options: {}, data: { ...w, next: Date.now() + 20 * 60_000 } } as never)!;
+  assert.ok(Math.abs(wait - 20 * 60_000) < 1_000, String(wait));
   // Wiktionary writes 8 December's page (another day's recorded page plays it).
   const after = fakeFetch([[/December_8/, () => new Response(fixture('wiktionary-2026-12-06.json'), { headers: { 'content-type': 'application/json' } })]]);
   useFetch(after.fetch, () => tue + 20 * 60_000);
