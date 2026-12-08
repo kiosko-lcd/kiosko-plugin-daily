@@ -70,3 +70,11 @@ export function revealed(view: unknown, revealMs: number, now: number): boolean 
   const first = Math.max(1, Math.round(revealMs / STEP_MS));
   return Math.floor(now / STEP_MS) % (first + 1) === first;
 }
+
+/** When `revealed` by the clock next changes (the second part shows or hides), after `now`. */
+export function nextReveal(revealMs: number, now: number): number {
+  const first = Math.max(1, Math.round(revealMs / STEP_MS));
+  const step = Math.floor(now / STEP_MS);
+  const pos = step % (first + 1);
+  return (pos < first ? step - pos + first : step + 1) * STEP_MS;
+}

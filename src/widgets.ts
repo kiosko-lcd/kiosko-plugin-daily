@@ -6,10 +6,10 @@
  */
 import { createHttp, defineWidget, t, type Graphics, type HttpClient, type Localized, type RenderContext } from '@kiosko/sdk';
 import { demoFact, demoJoke, demoQuestion, demoQuote, demoWord } from './demo.ts';
-import { drawCredit, drawHead, drawLines, fitText, revealed, STEP_MS } from './draw.ts';
+import { drawCredit, drawHead, drawLines, fitText, nextReveal, revealed } from './draw.ts';
 import { L } from './i18n.ts';
 import { JOKE_CATEGORIES, JOKE_LANGS, jokeUrl, parseJoke, type Joke, type JokeCategory, type JokeLang } from './jokes.ts';
-import { dayBefore, daily, localDay, tidy } from './store.ts';
+import { dayBefore, daily, localDay, tidy, type Asking, type Daily } from './store.ts';
 import { parseQuestion, TRIVIA_CATEGORIES, triviaUrl, type Difficulty, type Question, type TriviaCategory } from './trivia.ts';
 import { factUrl, parseFacts, parseQuote, parseWord, quoteUrl, wikitextOf, wordUrl, type Quote, type Word } from './wiki.ts';
 import { AGENT } from './version.ts';
@@ -21,15 +21,43 @@ export const http = { get: (): HttpClient => (shared ??= createHttp({ agent: AGE
 const CC = 'CC BY-SA 4.0';
 const tapHint = L('Tap for the answer', 'Toca para ver la respuesta', 'Tippen für die Antwort', '轻触查看答案', '輕觸查看答案');
 
-/** A page of today, or of yesterday when today's isn't written yet (a time zone ahead of the wiki's). */
-async function wikiPage(url: (day: string) => string, now: number, signal: AbortSignal | undefined): Promise<string> {
+/**
+ * A page of today, or of yesterday when today's isn't written yet (a time
+ * zone ahead of the wiki's): then only as a stand-in, asked again in a while.
+ */
+async function wikiPage(url: (day: string) => string, now: number, signal: AbortSignal | undefined, asking: Asking): Promise<string> {
   const today = localDay(now);
   for (const day of [today, dayBefore(today)]) {
     const { data } = await http.get().json(url(day), { signal, maxBytes: 512 * 1024 });
     const text = wikitextOf(data);
-    if (text) return text;
+    if (text) {
+      asking.provisional = day !== today;
+      return text;
+    }
   }
   throw new Error('no page for today nor yesterday');
+}
+
+/**
+ * When the widget's `fetch` runs again, kept with its data: a minute after
+ * midnight for a new day, or when a failure or a stand-in is asked again.
+ * Between those, `fetch` asks nothing (and its data stays the same, so the
+ * tile isn't painted again).
+ */
+export interface Timed {
+  next?: number;
+}
+const HOUR = 3_600_000;
+const untilNext = (at: number | undefined, now = Date.now()) => Math.max(5_000, (at ?? now + HOUR) - now);
+const timed = <T>({ value, next }: Daily<T>): T & Timed => ({ ...value, next });
+
+/**
+ * For the joke and the question: whether the clock shows the answer now.
+ * It only makes the data change when the answer shows or hides by itself,
+ * so the tile is painted then and not every 15 s (`render` reads the clock).
+ */
+export interface Revealing extends Timed {
+  shown?: boolean;
 }
 
 /** FNV-1a: picks the same item for the same day everywhere. */
@@ -73,15 +101,22 @@ export const quote = defineWidget({
   options: t.object({
     showAuthor: t.boolean({ default: true, label: L('Show the author', 'Mostrar el autor', 'Autor zeigen', '显示作者', '顯示作者') }),
   }),
-  intervalMs: 60 * 60_000,
-  async fetch(ctx): Promise<Quote> {
+  intervalMs: HOUR,
+  intervalOf: ({ data }: { data: Timed | undefined }) => untilNext(data?.next),
+  async fetch(ctx): Promise<Quote & Timed> {
     tidy(ctx.cacheDir, ctx.now);
-    const { value } = await daily(ctx.cacheDir, 'quote-en', ctx.now, async () => {
-      const q = parseQuote(await wikiPage(quoteUrl, ctx.now, ctx.signal));
-      if (!q) throw new Error('Wikiquote: no quote in the page');
-      return q;
-    });
-    return value;
+    const got = await daily(
+      ctx.cacheDir,
+      'quote-en',
+      ctx.now,
+      async (asking) => {
+        const q = parseQuote(await wikiPage(quoteUrl, ctx.now, ctx.signal, asking));
+        if (!q) throw new Error('Wikiquote: no quote in the page');
+        return q;
+      },
+      ctx.signal,
+    );
+    return timed(got);
   },
   render(g, ctx) {
     const q = ctx.data;
@@ -162,19 +197,32 @@ export const joke = defineWidget({
     }),
     revealMs: revealMs(45_000),
   }),
-  intervalMs: 60 * 60_000,
-  async fetch(ctx): Promise<Joke> {
+  intervalMs: HOUR,
+  // Again for the new day, and when the punchline shows or hides by itself.
+  intervalOf: ({ data, options }: { data: (Joke & Revealing) | undefined; options: { revealMs: number } }) => {
+    const now = Date.now();
+    return untilNext(Math.min(data?.next ?? now + HOUR, data?.punchline && options.revealMs ? nextReveal(options.revealMs, now) : Infinity), now);
+  },
+  async fetch(ctx): Promise<Joke & Revealing> {
     const lang = (ctx.options.language === 'auto' ? ctx.pickLanguage(JOKE_LANGS) : ctx.options.language) as JokeLang;
     const cats = [...ctx.options.categories].sort();
-    const { value } = await daily(ctx.cacheDir, `joke-${lang}-${cats.join('.')}`, ctx.now, async () => {
-      const { data } = await http.get().json(jokeUrl(lang, cats as JokeCategory[]), { signal: ctx.signal, noCache: true, maxBytes: 64 * 1024 });
-      const j = parseJoke(data);
-      if (!j) throw new Error('JokeAPI: no joke in its answer');
-      return j;
-    });
-    return value;
+    const got = await daily(
+      ctx.cacheDir,
+      `joke-${lang}-${cats.join('.')}`,
+      ctx.now,
+      async () => {
+        const { data } = await http.get().json(jokeUrl(lang, cats as JokeCategory[]), { signal: ctx.signal, noCache: true, maxBytes: 64 * 1024 });
+        const j = parseJoke(data);
+        if (!j) throw new Error('JokeAPI: no joke in its answer');
+        return j;
+      },
+      ctx.signal,
+    );
+    const j = timed(got);
+    return j.punchline && ctx.options.revealMs ? { ...j, shown: revealed(null, ctx.options.revealMs, ctx.now) } : j;
   },
-  redraw: ({ data, options }) => (data?.punchline && options.revealMs ? { everyMs: STEP_MS } : 'never'),
+  // Painted again when the data changes: the new day's, or the punchline by itself (see intervalOf).
+  redraw: 'never',
   viewMs: 30_000,
   tap: (ctx) => (ctx.data?.punchline ? tapToggle(ctx) : { pass: true }),
   render(g, ctx) {
@@ -241,15 +289,22 @@ export const fact = defineWidget({
       labels: { auto: L('Automatic', 'Automático', 'Automatisch', '自动', '自動'), en: L('English', 'Inglés', 'Englisch', '英文', '英文'), de: L('German', 'Alemán', 'Deutsch', '德文', '德文') },
     }),
   }),
-  intervalMs: 60 * 60_000,
-  async fetch(ctx): Promise<Fact> {
+  intervalMs: HOUR,
+  intervalOf: ({ data }: { data: Timed | undefined }) => untilNext(data?.next),
+  async fetch(ctx): Promise<Fact & Timed> {
     const lang = (ctx.options.language === 'auto' ? ctx.pickLanguage(FACT_LANGS) : ctx.options.language) as 'en' | 'de';
-    const { value } = await daily(ctx.cacheDir, `fact-${lang}`, ctx.now, async () => {
-      const facts = parseFacts(lang, await wikiPage((day) => factUrl(lang, day), ctx.now, ctx.signal));
-      if (!facts.length) throw new Error('Wikipedia: no facts in the page');
-      return { text: facts[hash(localDay(ctx.now)) % facts.length]!, lang };
-    });
-    return value;
+    const got = await daily(
+      ctx.cacheDir,
+      `fact-${lang}`,
+      ctx.now,
+      async (asking) => {
+        const facts = parseFacts(lang, await wikiPage((day) => factUrl(lang, day), ctx.now, ctx.signal, asking));
+        if (!facts.length) throw new Error('Wikipedia: no facts in the page');
+        return { text: facts[hash(localDay(ctx.now)) % facts.length]!, lang };
+      },
+      ctx.signal,
+    );
+    return timed(got);
   },
   render(g, ctx) {
     const f = ctx.data;
@@ -293,14 +348,21 @@ export const word = defineWidget({
   tags: ['word', 'wiktionary', 'english', 'learning', 'daily'],
   size: { min: { w: 200, h: 90 }, preferred: { w: 480, h: 200 } },
   options: t.object({}),
-  intervalMs: 60 * 60_000,
-  async fetch(ctx): Promise<Word> {
-    const { value } = await daily(ctx.cacheDir, 'word-en', ctx.now, async () => {
-      const w = parseWord(await wikiPage(wordUrl, ctx.now, ctx.signal));
-      if (!w) throw new Error('Wiktionary: no word in the page');
-      return w;
-    });
-    return value;
+  intervalMs: HOUR,
+  intervalOf: ({ data }: { data: Timed | undefined }) => untilNext(data?.next),
+  async fetch(ctx): Promise<Word & Timed> {
+    const got = await daily(
+      ctx.cacheDir,
+      'word-en',
+      ctx.now,
+      async (asking) => {
+        const w = parseWord(await wikiPage(wordUrl, ctx.now, ctx.signal, asking));
+        if (!w) throw new Error('Wiktionary: no word in the page');
+        return w;
+      },
+      ctx.signal,
+    );
+    return timed(got);
   },
   render(g, ctx) {
     const w = ctx.data;
@@ -369,18 +431,31 @@ export const trivia = defineWidget({
     }),
     revealMs: revealMs(45_000),
   }),
-  intervalMs: 60 * 60_000,
-  async fetch(ctx): Promise<Question> {
-    const { category, difficulty } = ctx.options;
-    const { value } = await daily(ctx.cacheDir, `trivia-${category}-${difficulty}`, ctx.now, async () => {
-      const { data } = await http.get().json(triviaUrl(category as TriviaCategory, difficulty as Difficulty), { signal: ctx.signal, noCache: true, maxBytes: 64 * 1024 });
-      const q = parseQuestion(data);
-      if (!q) throw new Error('Open Trivia DB: no question in its answer');
-      return q;
-    });
-    return value;
+  intervalMs: HOUR,
+  // Again for the new day, and when the answer shows or hides by itself.
+  intervalOf: ({ data, options }: { data: (Question & Revealing) | undefined; options: { revealMs: number } }) => {
+    const now = Date.now();
+    return untilNext(Math.min(data?.next ?? now + HOUR, options.revealMs ? nextReveal(options.revealMs, now) : Infinity), now);
   },
-  redraw: ({ options }) => (options.revealMs ? { everyMs: STEP_MS } : 'never'),
+  async fetch(ctx): Promise<Question & Revealing> {
+    const { category, difficulty } = ctx.options;
+    const got = await daily(
+      ctx.cacheDir,
+      `trivia-${category}-${difficulty}`,
+      ctx.now,
+      async () => {
+        const { data } = await http.get().json(triviaUrl(category as TriviaCategory, difficulty as Difficulty), { signal: ctx.signal, noCache: true, maxBytes: 64 * 1024 });
+        const q = parseQuestion(data);
+        if (!q) throw new Error('Open Trivia DB: no question in its answer');
+        return q;
+      },
+      ctx.signal,
+    );
+    const q = timed(got);
+    return ctx.options.revealMs ? { ...q, shown: revealed(null, ctx.options.revealMs, ctx.now) } : q;
+  },
+  // Painted again when the data changes: the new day's, or the answer by itself (see intervalOf).
+  redraw: 'never',
   viewMs: 30_000,
   tap: tapToggle,
   render(g, ctx) {

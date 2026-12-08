@@ -23,7 +23,7 @@ Nothing to sign up for: internet access to the sources of the widgets you use.
 ## What it does on your machine
 
 - **Internet**: `en.wikiquote.org`, `en.wiktionary.org`, `en.wikipedia.org` and `de.wikipedia.org` (their API, one page each), `v2.jokeapi.dev` and `opentdb.com`. Only the sources of the widgets on your screens, and only while they can be seen. Nothing about you is sent: the requests name the plugin and Kiosko, nothing else.
-- **Once a day**: what each widget shows today is asked once and kept, so a restart, a second screen or a second tile with the same options asks nothing. A source that fails keeps yesterday's text on the tile and is asked again in 20 minutes; one that answers 429 or 503 is left alone as long as it says.
+- **Once a day**: what each widget shows today is asked once, a minute after local midnight, and kept, so a restart, a second screen or a second tile with the same options asks nothing (two tiles asking at once share one request). A wiki whose page for today isn't written yet (your day starts before its own) shows yesterday's meanwhile and is asked again every 20 minutes until it is. A source that fails keeps yesterday's text on the tile, or says why on a new install, and is asked again in 20 minutes, then twice as long after each failure up to 6 hours; one that answers 429 or 503 is left alone as long as it says. In between, nothing is asked and the tile isn't painted again: the joke's punchline and the question's answer are painted only when they show or hide.
 - **Files**: only in its cache folder (RAM on Linux): one small file per widget and options, forgotten after a week unused. Nothing in its data folder.
 
 ## Widgets

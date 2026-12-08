@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { renderWidget, tapWidget } from '@kiosko/sdk/testing';
 import { http } from './widgets.ts';
 import { fact, joke, quote, trivia, word } from './widgets.ts';
-import { fetchCtx, sources, tempDir, useFetch } from './test-helpers.ts';
+import { fakeFetch, fetchCtx, fixture, sources, tempDir, useFetch } from './test-helpers.ts';
 import { AGENT } from './version.ts';
 
 const MON = Date.parse('2026-12-07T09:00:00');
@@ -31,6 +31,77 @@ test('early in the morning ahead of the wiki’s day, yesterday’s page', async
   assert.equal(w.word, 'archisynagogue');
   assert.equal(f.asked.length, 2);
   assert.match(f.asked[0]!.url.href, /December_8/);
+});
+
+test('yesterday’s page only stands in: asked again in 20 min, and today’s replaces it once written', async () => {
+  const tue = Date.parse('2026-12-08T00:30:00');
+  const dir = tempDir();
+  const before = sources();
+  useFetch(before.fetch, () => tue);
+  const w = (await run(word, {}, tue, 'en', dir)) as { word: string; next: number };
+  assert.equal(w.next, tue + 20 * 60_000);
+  assert.equal(word.intervalOf!({ options: {}, data: { ...w, next: Date.now() + 20 * 60_000 } } as never), 20 * 60_000);
+  // Wiktionary writes 8 December's page (another day's recorded page plays it).
+  const after = fakeFetch([[/December_8/, () => new Response(fixture('wiktionary-2026-12-06.json'), { headers: { 'content-type': 'application/json' } })]]);
+  useFetch(after.fetch, () => tue + 20 * 60_000);
+  const again = (await run(word, {}, tue + 20 * 60_000, 'en', dir)) as { word: string; next: number };
+  assert.notEqual(again.word, w.word);
+  assert.equal(after.asked.length, 1);
+  assert.equal(again.next, Date.parse('2026-12-09T00:01:00'));
+});
+
+test('the new day a minute after midnight, not up to an hour later', async () => {
+  const f = sources();
+  useFetch(f.fetch, () => MON);
+  const q = (await run(quote, { showAuthor: true }, MON)) as { next: number };
+  assert.equal(q.next, Date.parse('2026-12-08T00:01:00'));
+  const now = Date.now();
+  const ms = quote.intervalOf!({ options: { showAuthor: true }, data: { text: 'x', author: 'y', next: now + 3_600_000 * 7 } } as never)!;
+  assert.ok(Math.abs(ms - 3_600_000 * 7) < 1_000, String(ms));
+  // Never under 5 s, and an hour when it doesn't know.
+  assert.equal(quote.intervalOf!({ options: { showAuthor: true }, data: { text: 'x', author: 'y', next: now - 1 } } as never), 5_000);
+  assert.ok(Math.abs(quote.intervalOf!({ options: { showAuthor: true }, data: undefined } as never)! - 3_600_000) < 1_000);
+});
+
+test('the answer by itself: the data changes when it shows or hides, and the next fetch is then, not every 15 s', async () => {
+  const f = sources();
+  const dir = tempDir();
+  const opts = { category: 'film', difficulty: 'any', revealMs: 45_000 };
+  // 45 s of question, then 15 s of answer, from a whole minute.
+  const t0 = Date.parse('2026-12-07T09:00:00');
+  const at = async (ms: number) => {
+    useFetch(f.fetch, () => t0 + ms);
+    return (await run(trivia, opts, t0 + ms, 'en', dir)) as { shown: boolean };
+  };
+  assert.equal((await at(0)).shown, false);
+  assert.equal((await at(44_000)).shown, false);
+  assert.equal((await at(45_000)).shown, true);
+  assert.equal((await at(60_000)).shown, false);
+  assert.equal(f.asked.length, 1, 'one question a day; the rest from the cache folder');
+  const until = (now: number) => {
+    const real = Date.now;
+    Date.now = () => now;
+    try {
+      return trivia.intervalOf!({ options: opts, data: { ...QUESTION, next: Date.parse('2026-12-08T00:01:00') } } as never);
+    } finally {
+      Date.now = real;
+    }
+  };
+  assert.equal(until(t0), 45_000);
+  assert.equal(until(t0 + 30_000), 15_000);
+  assert.equal(until(t0 + 45_000), 15_000);
+  assert.equal(until(t0 + 50_000), 10_000);
+  // Only with a tap: the next day.
+  const real = Date.now;
+  Date.now = () => t0;
+  try {
+    assert.equal(trivia.intervalOf!({ options: { ...opts, revealMs: 0 }, data: { ...QUESTION, next: Date.parse('2026-12-08T00:01:00') } } as never), Date.parse('2026-12-08T00:01:00') - t0);
+    // A one-liner joke has nothing to reveal.
+    assert.equal(joke.intervalOf!({ options: { language: 'en', categories: ['Misc'], revealMs: 45_000 }, data: { text: 'One.', id: 'x', next: t0 + 3_600_000 } } as never), 3_600_000);
+  } finally {
+    Date.now = real;
+  }
+  assert.equal(joke.redraw, 'never');
 });
 
 test('jokes in the language of Kiosko when JokeAPI has it, English otherwise; in the chosen one when set', async () => {
@@ -69,8 +140,14 @@ test('when a source is down the first time, the error; later, what it showed las
   const dir = tempDir();
   useFetch((async () => new Response('busy', { status: 503 })) as typeof fetch, () => MON);
   await assert.rejects(run(trivia, { category: 'film', difficulty: 'any', revealMs: 0 }, MON, 'en', dir));
-  useFetch(sources().fetch, () => MON);
-  await run(trivia, { category: 'film', difficulty: 'any', revealMs: 0 }, MON, 'en', dir);
+  // Kiosko tries again a minute later: not asked again before its time.
+  const back = sources();
+  useFetch(back.fetch, () => MON + 60_000);
+  await assert.rejects(run(trivia, { category: 'film', difficulty: 'any', revealMs: 0 }, MON + 60_000, 'en', dir), /asking again at/);
+  assert.equal(back.asked.length, 0);
+  useFetch(back.fetch, () => MON + 20 * 60_000);
+  await run(trivia, { category: 'film', difficulty: 'any', revealMs: 0 }, MON + 20 * 60_000, 'en', dir);
+  assert.equal(back.asked.length, 1);
   const tue = MON + 86_400_000;
   useFetch((async () => new Response('busy', { status: 503 })) as typeof fetch, () => tue);
   const q = (await run(trivia, { category: 'film', difficulty: 'any', revealMs: 0 }, tue, 'en', dir)) as { question: string };
@@ -92,8 +169,7 @@ test('the question’s answer after a tap, and back with another; the hint only 
   // By the clock, on a screen without touch: no hint at all.
   const clock = renderWidget(trivia, { data: QUESTION, options: { ...opts, revealMs: 45_000 }, now: 0 });
   assert.ok(!clock.texts.includes('Tap for the answer'));
-  assert.deepEqual(trivia.redraw && typeof trivia.redraw === 'function' ? trivia.redraw({ options: { ...opts, revealMs: 45_000 } } as never) : null, { everyMs: 15_000 });
-  assert.equal(typeof trivia.redraw === 'function' ? trivia.redraw({ options: opts } as never) : null, 'never');
+  assert.equal(trivia.redraw, 'never');
 });
 
 test('a two-part joke keeps its punchline for a tap; a one-liner passes the tap on', async () => {
