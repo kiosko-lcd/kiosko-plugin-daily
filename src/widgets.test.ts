@@ -1,9 +1,10 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import type { Theme } from '@kiosko/sdk';
 import { renderWidget, tapWidget } from '@kiosko/sdk/testing';
 import { http } from './widgets.ts';
 import { fact, joke, quote, trivia, word } from './widgets.ts';
-import { fakeFetch, fetchCtx, fixture, sources, tempDir, useFetch } from './test-helpers.ts';
+import { fakeFetch, fetchCtx, fixture, PANEL_FONTS, panelTheme, sources, tempDir, useFetch } from './test-helpers.ts';
 import { AGENT } from './version.ts';
 
 const MON = Date.parse('2026-12-07T09:00:00');
@@ -40,7 +41,9 @@ test('yesterday’s page only stands in: asked again in 20 min, and today’s re
   useFetch(before.fetch, () => tue);
   const w = (await run(word, {}, tue, 'en', dir)) as { word: string; next: number };
   assert.equal(w.next, tue + 20 * 60_000);
-  assert.equal(word.intervalOf!({ options: {}, data: { ...w, next: Date.now() + 20 * 60_000 } } as never), 20 * 60_000);
+  // The clock moves between building the data and asking: within a second.
+  const wait = word.intervalOf!({ options: {}, data: { ...w, next: Date.now() + 20 * 60_000 } } as never)!;
+  assert.ok(Math.abs(wait - 20 * 60_000) < 1_000, String(wait));
   // Wiktionary writes 8 December's page (another day's recorded page plays it).
   const after = fakeFetch([[/December_8/, () => new Response(fixture('wiktionary-2026-12-06.json'), { headers: { 'content-type': 'application/json' } })]]);
   useFetch(after.fetch, () => tue + 20 * 60_000);
@@ -172,6 +175,12 @@ test('the question’s answer after a tap, and back with another; the hint only 
   assert.equal(trivia.redraw, 'never');
 });
 
+test('the right answer shows whole, a little smaller rather than cut', { skip: PANEL_FONTS ? false : 'DejaVu not found' }, () => {
+  const r = renderWidget(trivia, { data: QUESTION, options: { category: 'film', difficulty: 'any', revealMs: 0 }, view: 'answer', size: { w: 480, h: 240 }, theme: panelTheme('midnight') });
+  assert.ok(r.texts.includes('B  Vangelis'), r.texts.join(' | '));
+  assert.equal(r.outside, 0);
+});
+
 test('a two-part joke keeps its punchline for a tap; a one-liner passes the tap on', async () => {
   const two = { text: 'Why was the river rich?', punchline: 'Because it had two banks.', id: 'en-1' };
   const opts = { language: 'auto', categories: ['Misc'], revealMs: 0 };
@@ -181,7 +190,8 @@ test('a two-part joke keeps its punchline for a tap; a one-liner passes the tap 
   assert.deepEqual(await tapWidget(joke, { fx: 0.5, fy: 0.5 }, { data: { text: 'A one-liner here.', id: 'en-2' }, options: opts }), { pass: true });
 });
 
-test('each widget credits its source, and every text stays in its box from a small tile to a bar', () => {
+/** What goes wrong painting every widget from a small tile to a bar (an error, a pixel past its box, no credit), with the system's fonts or the given theme's. */
+function problems(theme: (id: string) => string | Theme = (id) => id): string[] {
   const credits: [unknown, RegExp][] = [
     [quote, /^Wikiquote/],
     [joke, /^JokeAPI/],
@@ -189,18 +199,30 @@ test('each widget credits its source, and every text stays in its box from a sma
     [word, /^Wiktionary/],
     [trivia, /^Open Trivia DB/],
   ];
+  const out: string[] = [];
   for (const [w, credit] of credits) {
     const wd = w as typeof quote;
     for (const size of [wd.size!.min!, wd.size!.preferred!, { w: 320, h: 240 }, { w: 1920, h: 462 }, { w: 180, h: 640 }, { w: 600, h: 800 }]) {
       // Every language at the smallest size, two elsewhere (`kiosko plugins check` paints the rest).
       for (const locale of size === wd.size!.min ? ['en', 'es', 'de', 'zh-CN', 'zh-TW'] : ['es', 'zh-TW']) {
-        const r = renderWidget(wd, { size, locale, theme: size.w === 600 ? 'ink' : 'midnight' });
-        assert.equal(r.error, undefined, `${wd.id} ${size.w}×${size.h} ${locale}`);
-        assert.equal(r.outside, 0, `${wd.id} ${size.w}×${size.h} ${locale}`);
-        assert.ok(r.texts.some((t) => credit.test(t)), `${wd.id} ${size.w}×${size.h}: ${r.texts.join(' | ')}`);
+        const r = renderWidget(wd, { size, locale, theme: theme(size.w === 600 ? 'ink' : 'midnight') });
+        const where = `${wd.id} ${size.w}×${size.h} ${locale}`;
+        if (r.error) out.push(`${where}: ${r.error}`);
+        else if (r.outside > 0) out.push(`${where}: ${r.outside} px out`);
+        if (!r.texts.some((t) => credit.test(t))) out.push(`${where}: no credit in ${r.texts.join(' | ')}`);
       }
     }
   }
+  return out;
+}
+
+test('each widget credits its source, and every text stays in its box from a small tile to a bar', () => {
+  assert.deepEqual(problems(), []);
+});
+
+// Text is kept in by its ink, not its advance: a "T" paints before its start in some fonts.
+test('and with the panel’s own fonts, the same on every system', { skip: PANEL_FONTS ? false : 'DejaVu not found' }, () => {
+  assert.deepEqual(problems(panelTheme), []);
 });
 
 test('the quote with its author, or without when asked', () => {

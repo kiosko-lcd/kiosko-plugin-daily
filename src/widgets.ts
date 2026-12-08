@@ -6,7 +6,7 @@
  */
 import { createHttp, defineWidget, t, type Graphics, type HttpClient, type Localized, type RenderContext } from '@kiosko/sdk';
 import { demoFact, demoJoke, demoQuestion, demoQuote, demoWord } from './demo.ts';
-import { drawCredit, drawHead, drawLines, fitText, nextReveal, revealed } from './draw.ts';
+import { drawCredit, drawFitted, drawHead, drawLines, fitText, nextReveal, revealed } from './draw.ts';
 import { L } from './i18n.ts';
 import { JOKE_CATEGORIES, JOKE_LANGS, jokeUrl, parseJoke, type Joke, type JokeCategory, type JokeLang } from './jokes.ts';
 import { dayBefore, daily, localDay, tidy, type Asking, type Daily } from './store.ts';
@@ -132,9 +132,7 @@ export const quote = defineWidget({
     drawLines(g, ctx, lines, box.x, top, size, theme.fonts.sans, theme.colors.ink);
     if (showAuthor) {
       const font = { size: authorSize, family: theme.fonts.sans, color: theme.colors.inkDim };
-      // The dash's glyph reaches a pixel left of where it is drawn.
-      const inset = Math.ceil(authorSize * 0.08);
-      ctx.kit.drawTracked(g, ctx.kit.truncate(g, `— ${q.author}`, box.w - inset, font), box.x + inset, top + used + authorSize * 1.2, font);
+      drawFitted(g, ctx.kit, `— ${q.author}`, box.x, top + used + authorSize * 1.2, box.w, font);
     }
   },
   demo: ({ locale }) => ({ data: demoQuote(locale) }),
@@ -171,7 +169,7 @@ const CATEGORY_NAMES: Record<JokeCategory, Localized> = {
 /** The hint under a hidden answer: on its own line, where a tap is possible or nothing else would show it. */
 function drawHint(g: Graphics, ctx: RenderContext<any, any>, y: number, size: number): void {
   const font = { size, family: ctx.theme.fonts.sans, color: ctx.theme.colors.inkFaint };
-  ctx.kit.drawTracked(g, ctx.kit.truncate(g, ctx.t(tapHint), ctx.box.w, font), ctx.box.x, y, font);
+  drawFitted(g, ctx.kit, ctx.t(tapHint), ctx.box.x, y, ctx.box.w, font);
 }
 
 export const joke = defineWidget({
@@ -371,12 +369,12 @@ export const word = defineWidget({
     const foot = drawCredit(g, ctx, [`Wiktionary · ${CC}`, 'Wiktionary']);
     const room = box.h - foot;
     const wordSize = Math.round(Math.min(kit.fitSize(g, w.word, box.w * 0.9, { size: Math.min(72, room * 0.34), family: theme.fonts.sansBold }, 12), room * 0.34));
-    kit.drawTracked(g, w.word, box.x, box.y + wordSize * 0.9, { size: wordSize, family: theme.fonts.sansBold, color: theme.colors.ink });
+    drawFitted(g, kit, w.word, box.x, box.y + wordSize * 0.9, box.w, { size: wordSize, family: theme.fonts.sansBold, color: theme.colors.ink });
     let y = box.y + wordSize * 1.15;
     const pos = POS[w.pos];
     if (pos) {
       const s = Math.round(Math.max(9, wordSize * 0.36));
-      kit.drawTracked(g, ctx.t(pos), box.x, y + s, { size: s, family: theme.fonts.sans, color: theme.colors.accent, smallCaps: true, tracking: 0.5 });
+      drawFitted(g, kit, ctx.t(pos), box.x, y + s, box.w, { size: s, family: theme.fonts.sans, color: theme.colors.accent, smallCaps: true, tracking: 0.5 });
       y += s * 1.6;
     }
     const left = box.y + room - y;
@@ -476,17 +474,22 @@ export const trivia = defineWidget({
     const qh = qa.lines.length * qa.size * 1.22;
     const gap = qa.size * 0.35;
     const rowH = Math.min((avail - qh - gap) / rows, qa.size * 1.5);
-    const size = Math.round(Math.max(9, Math.min(qa.size * 0.9, rowH * 0.72)));
+    let size = Math.round(Math.max(9, Math.min(qa.size * 0.9, rowH * 0.72)));
+    // A little smaller rather than cut, down to two thirds: each choice in its column, measured in
+    // bold as the right one is drawn.
+    const labels = q.answers.map((a, i) => (q.boolean ? a : `${String.fromCharCode(65 + i)}  ${a}`));
+    const roomAt = (s: number) => box.w / cols - Math.ceil(s * 0.9) - 6;
+    const least = Math.max(9, Math.round(size * 0.66));
+    while (size > least && labels.some((l) => kit.measureTracked(g, l, { size, family: theme.fonts.sansBold }) > roomAt(size))) size--;
     const top = box.y + Math.max(0, (avail - qh - gap - rows * rowH) / 2);
     drawLines(g, ctx, qa.lines, box.x, top, qa.size, theme.fonts.sans, theme.colors.ink);
     const first = top + qh + gap;
     // A gutter before each choice, where the tick goes.
     const gutter = Math.ceil(size * 0.9);
-    q.answers.forEach((a, i) => {
+    labels.forEach((label, i) => {
       const x = box.x + (i % cols) * (box.w / cols) + gutter;
       const y = first + Math.floor(i / cols) * rowH + size;
       const right = show && i === q.correct;
-      const label = q.boolean ? a : `${String.fromCharCode(65 + i)}  ${a}`;
       const font = { size, family: right ? theme.fonts.sansBold : theme.fonts.sans, color: !show ? theme.colors.inkDim : right ? theme.colors.ok : theme.colors.inkFaint };
       kit.drawTracked(g, kit.truncate(g, label, box.w / cols - gutter - 6, font), x, y, font);
       if (right) {
