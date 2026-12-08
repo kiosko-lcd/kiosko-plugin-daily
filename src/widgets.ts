@@ -474,17 +474,22 @@ export const trivia = defineWidget({
     const qh = qa.lines.length * qa.size * 1.22;
     const gap = qa.size * 0.35;
     const rowH = Math.min((avail - qh - gap) / rows, qa.size * 1.5);
-    const size = Math.round(Math.max(9, Math.min(qa.size * 0.9, rowH * 0.72)));
+    let size = Math.round(Math.max(9, Math.min(qa.size * 0.9, rowH * 0.72)));
+    // A little smaller rather than cut, down to two thirds: each choice in its column, measured in
+    // bold as the right one is drawn.
+    const labels = q.answers.map((a, i) => (q.boolean ? a : `${String.fromCharCode(65 + i)}  ${a}`));
+    const roomAt = (s: number) => box.w / cols - Math.ceil(s * 0.9) - 6;
+    const least = Math.max(9, Math.round(size * 0.66));
+    while (size > least && labels.some((l) => kit.measureTracked(g, l, { size, family: theme.fonts.sansBold }) > roomAt(size))) size--;
     const top = box.y + Math.max(0, (avail - qh - gap - rows * rowH) / 2);
     drawLines(g, ctx, qa.lines, box.x, top, qa.size, theme.fonts.sans, theme.colors.ink);
     const first = top + qh + gap;
     // A gutter before each choice, where the tick goes.
     const gutter = Math.ceil(size * 0.9);
-    q.answers.forEach((a, i) => {
+    labels.forEach((label, i) => {
       const x = box.x + (i % cols) * (box.w / cols) + gutter;
       const y = first + Math.floor(i / cols) * rowH + size;
       const right = show && i === q.correct;
-      const label = q.boolean ? a : `${String.fromCharCode(65 + i)}  ${a}`;
       const font = { size, family: right ? theme.fonts.sansBold : theme.fonts.sans, color: !show ? theme.colors.inkDim : right ? theme.colors.ok : theme.colors.inkFaint };
       kit.drawTracked(g, kit.truncate(g, label, box.w / cols - gutter - 6, font), x, y, font);
       if (right) {

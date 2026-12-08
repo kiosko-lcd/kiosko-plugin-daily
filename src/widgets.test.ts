@@ -173,6 +173,12 @@ test('the question’s answer after a tap, and back with another; the hint only 
   assert.equal(trivia.redraw, 'never');
 });
 
+test('the right answer shows whole, a little smaller rather than cut', { skip: PANEL_FONTS ? false : 'DejaVu not found' }, () => {
+  const r = renderWidget(trivia, { data: QUESTION, options: { category: 'film', difficulty: 'any', revealMs: 0 }, view: 'answer', size: { w: 480, h: 240 }, theme: panelTheme('midnight') });
+  assert.ok(r.texts.includes('B  Vangelis'), r.texts.join(' | '));
+  assert.equal(r.outside, 0);
+});
+
 test('a two-part joke keeps its punchline for a tap; a one-liner passes the tap on', async () => {
   const two = { text: 'Why was the river rich?', punchline: 'Because it had two banks.', id: 'en-1' };
   const opts = { language: 'auto', categories: ['Misc'], revealMs: 0 };
