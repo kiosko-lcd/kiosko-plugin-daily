@@ -30,7 +30,7 @@ export default definePlugin({
   homepage: 'https://github.com/kiosko-lcd/kiosko-plugin-daily#readme',
   repository: 'https://github.com/kiosko-lcd/kiosko-plugin-daily',
   icon: 'sun',
-  sdk: '^0.2.0',
+  sdk: '^0.2.24',
   platforms: ['linux', 'darwin', 'win32'],
   languages: LANGUAGES,
   // The four wikis' API, JokeAPI and Open Trivia DB. Nothing else.
