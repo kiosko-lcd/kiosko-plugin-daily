@@ -19,8 +19,8 @@ const now = Date.parse('2026-12-07T19:42:45');
 
 const shots: [string, string, number, number, string, string, Record<string, unknown>?][] = [
   ['quote.png', 'daily/quote', 480, 200, 'en', 'midnight'],
-  ['joke.png', 'daily/joke', 480, 200, 'es', 'midnight', { revealMs: 0 }],
-  ['fact.png', 'daily/fact', 480, 200, 'de', 'graphite'],
+  ['joke.png', 'daily/joke', 480, 200, 'en', 'midnight', { revealMs: 0 }],
+  ['fact.png', 'daily/fact', 480, 200, 'en', 'graphite'],
   ['word.png', 'daily/word', 480, 200, 'en', 'paper'],
   ['trivia.png', 'daily/trivia', 480, 240, 'en', 'midnight'],
   ['trivia-bar.png', 'daily/trivia', 1920, 462, 'zh-Hans', 'midnight', { revealMs: 45_000 }],
