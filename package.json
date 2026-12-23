@@ -1,6 +1,6 @@
 {
   "name": "kiosko-plugin-daily",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One of each a day on the panel: a quote (Wikiquote), a joke (JokeAPI, family-safe), a curious fact (Wikipedia's \"Did you know...?\"), an English word with its meaning (Wiktionary) and a quiz question whose answer comes after a tap or a while (Open Trivia DB). No key, no account.",
   "type": "module",
   "license": "MIT",

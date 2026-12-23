@@ -52,7 +52,7 @@ A joke a day from JokeAPI, always in its safe mode and without the jokes it flag
 
 A curious fact a day, from the "Did you know…?" of the English Wikipedia or the "Schon gewusst?" of the German one: hooks of articles just written there, one of the day's, the same all day. Option: from the Wikipedia in English or German (automatic: German in German, English otherwise); the other Wikipedias don't publish theirs in a form the plugin can read.
 
-![Schon gewusst?](docs/fact.png)
+![Did you know?](docs/fact.png)
 
 ### Word of the day — `daily/word`
 

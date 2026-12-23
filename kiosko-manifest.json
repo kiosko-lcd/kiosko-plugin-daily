@@ -9,7 +9,7 @@
     "zh-Hans": "每日",
     "zh-Hant": "每日"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": {
     "en": "One of each a day: a quote (Wikiquote), a joke (JokeAPI, family-safe), a curious fact (Wikipedia’s “Did you know…?”), an English word with its meaning (Wiktionary) and a quiz question whose answer comes after a tap or a while (Open Trivia DB). Each in the languages its source has, said in each option. No key, no account.",
     "es": "Uno de cada al día: una frase (Wikiquote), un chiste (JokeAPI, apto para todos), un dato curioso (el «¿Sabías que…?» de Wikipedia), una palabra en inglés con su significado (Wiktionary) y una pregunta de concurso cuya respuesta sale tras un toque o al cabo de un rato (Open Trivia DB). Cada uno en los idiomas que tiene su fuente, dicho en cada opción. Sin clave ni cuenta.",
